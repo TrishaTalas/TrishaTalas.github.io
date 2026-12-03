@@ -28,19 +28,31 @@
 /* FOLDER GALLERY GRID */
 .folder-gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 50px;
-  padding-top: 40px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  /* Leave room for the floating cards when folders wrap onto another row. */
+  gap: 155px 50px;
+  padding-top: 84px;
   padding-bottom: 60px;
 }
 
 /* CONTAINER NG FOLDER */
 .folder-wrapper {
+  --preview-motion: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   position: relative;
   width: 100%;
   max-width: 340px;
   margin: 0 auto;
   cursor: pointer;
+}
+
+/* Keep the tab's hover area steady as the folder moves. */
+.folder-wrapper::before {
+  content: "";
+  position: absolute;
+  top: -20px;
+  left: 0;
+  width: 110px;
+  height: 20px;
 }
 
 /* 1. LIKOD AT AKTWAL NA GRAY FOLDER */
@@ -91,37 +103,93 @@
   letter-spacing: 0.3px;
 }
 
-/* 2. ANG PROJECT PREVIEW CARD (Nakatago sa Loob) */
-.folder-hidden-card {
+/* The preview and QR card rise and fade together. */
+.folder-preview {
   position: absolute;
   top: 10px;
   left: 15px;
   right: 15px;
+  z-index: 4;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0) scale(0.95);
+  transition: opacity var(--preview-motion), transform var(--preview-motion), visibility 0s 0.4s;
+}
+
+.folder-hidden-card {
   background: var(--surface-dark);
   border: 1px solid var(--line-dark);
   border-radius: 10px;
   overflow: hidden;
-  z-index: 1;
-  opacity: 0;
-  transform: translateY(0) scale(0.95);
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+  transition: box-shadow var(--preview-motion);
+}
+
+.folder-qr-card {
+  position: absolute;
+  top: -24px;
+  right: -18px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 9px;
+  background: linear-gradient(180deg, #b0b7c0 0%, #6b7280 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 12px;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  transform: rotate(7deg);
+}
+
+.folder-qr-card img {
+  display: block;
+  width: clamp(100px, 30vw, 122px);
+  height: auto;
+  padding: 11px;
+  background: #fff;
+  border-radius: 6px;
+}
+
+@media (min-width: 1180px) {
+  .folder-qr-card {
+    right: -50px;
+  }
 }
 
 /* 3. HOVER EFFECT: AANGAT ANG CARD AT PAPEL */
-.folder-wrapper:hover .folder-hidden-card {
+.folder-wrapper:is(:hover, :focus-visible) .folder-preview {
   opacity: 1;
+  visibility: visible;
   transform: translateY(-115px) scale(1);
   z-index: 5;
+  transition-delay: 0s;
+}
+
+.folder-wrapper:is(:hover, :focus-visible) .folder-hidden-card {
+  pointer-events: auto;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
 }
 
-.folder-wrapper:hover .mac-folder {
+.folder-wrapper:is(:hover, :focus-visible) .mac-folder {
   transform: translateY(5px);
 }
 
-.folder-wrapper:hover .folder-paper-peek {
+.folder-wrapper:is(:hover, :focus-visible) .folder-paper-peek {
   transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-preview,
+  .folder-hidden-card,
+  .mac-folder,
+  .folder-paper-peek {
+    transition: none;
+  }
 }
 
 /* Loob ng Preview Card */
